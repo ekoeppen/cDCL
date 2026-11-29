@@ -64,8 +64,7 @@
 #include <DCL/Exceptions/Link_Exceptions/TDCLBadDockCmdException.h>
 #include <DCL/Streams/TDCLStream.h>
 
-#undef KDEBUG_ENABLED
-#define KDEBUG_ENABLED 1
+#include <DCL/Log/DCLLog.h>
 
 // ------------------------------------------------------------------------- //
 //  * ReceiveCommand( TDCLStream*, ProgressFuncPtr, void* )
@@ -92,7 +91,7 @@ TDCLDockCommand::ReceiveCommand(
 	{
 		if (length != 0)
 		{
-			KDEBUG3(
+			K_LOG_DEBUG( DCL::Log::Dock,
 				"length == %u, theHeader[0] == %.8X, theHeader[1] == %.8X",
 				(unsigned int) length,
 				(unsigned int) theHeader[0],
@@ -118,7 +117,7 @@ TDCLDockCommand::ReceiveCommand(
 				 	// Length of the command.
 	theCommand = UByteSex_FromBigEndian(theHeader[2]);
 	
-	KDEBUG2( ">> Command %.8X, length %i",
+	K_LOG_DEBUG( DCL::Log::Dock, ">> Command %.8X, length %i",
 		(unsigned int) theCommand, (int) theLength );
 
 	if (theLength == 0)
@@ -378,7 +377,7 @@ TDCLDockCommand::SendCommand(
 						ProgressFuncPtr inProgressFuncPtr /* = nil */,
 						void* inRefCon /* = nil */ )
 {
-	KDEBUG2( "<< Command %.8X, length %i",
+	K_LOG_DEBUG( DCL::Log::Dock, "<< Command %.8X, length %i",
 				(unsigned int) GetCommand(), (int) GetLength() );
 
 	// Envoi de l'entête et récupération de la taille.

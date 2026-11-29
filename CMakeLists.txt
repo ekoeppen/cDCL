@@ -50,6 +50,10 @@ endif()
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
+add_compile_options(
+    $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>:-Wno-multichar>
+)
+
 add_library (K
 K/Defines/KDefinitions.cpp
 K/Exceptions/TException.cpp
@@ -76,6 +80,8 @@ K/Unicode/UUTF16CStr.cpp
 K/Threads/TCondVar.cpp
 K/Threads/TMutex.cpp
 K/Threads/TThread.cpp
+K/Log/KLog.cpp
+K/Log/KLogSinks.cpp
 )
 
 add_library(cDCL::K ALIAS K)
@@ -274,6 +280,8 @@ K/Exceptions/Errors/TError.h
 K/Exceptions/Errors/TMemError.h
 K/Exceptions/IO/TEOFException.h
 K/Exceptions/IO/TIOException.h
+K/Log/KLog.h
+K/Log/KLogSinks.h
 K/Math/TInt64.h
 K/Math/TSInt64.h
 K/Math/TUInt64.h
@@ -423,6 +431,7 @@ DCL/Link/TDCLFullDockLink.h
 DCL/Link/TDCLLink.h
 DCL/Link/TDCLLoadPackageLink.h
 DCL/Link/TDCLInspectorLink.h
+DCL/Log/DCLLog.h
 DCL/NS_Objects/Exchange/KDCLNSOF.h
 DCL/NS_Objects/Exchange/KDCLPkg.h
 DCL/NS_Objects/Exchange/TDCLNSCodec.h

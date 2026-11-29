@@ -45,10 +45,7 @@
 // K
 #include <K/Tests/KDebug.h>
 
-// Le déverminage doit toujours être activé pour cette classe
-// (si le projet est compilé avec debug bien sûr)
-#undef KDEBUG_ENABLED
-#define KDEBUG_ENABLED 1
+#include <DCL/Log/DCLLog.h>
 
 #if kDCLDebugFILEandLINE
 
@@ -66,7 +63,7 @@ TDCLException::TDCLException(
 		mFileName( inFileName ),
 		mLine( inLine )
 {
-	KDEBUG4( "New Exception - %u (%i) at %s:%u\n",
+	K_LOG_DEBUG( DCL::Log::Exception, "New Exception - %u (%i) at %s:%u",
 				(unsigned int) inExCode,
 				(int) inError,
 				inFileName,
@@ -95,7 +92,7 @@ TDCLException::TDCLException( ExCode inExCode, KSInt32 inError )
 		mExCode( inExCode ),
 		mError( inError )
 {
-	KDEBUG2( "New Exception - %u (%i)\n", (unsigned int) inExCode, (int) inError );
+	K_LOG_DEBUG( DCL::Log::Exception, "New Exception - %u (%i)", (unsigned int) inExCode, (int) inError );
 }
 
 #endif

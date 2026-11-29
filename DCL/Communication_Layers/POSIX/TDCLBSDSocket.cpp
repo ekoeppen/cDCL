@@ -50,7 +50,7 @@
 #include <stdio.h>
 #include <fcntl.h>
 
-#include <K/Tests/KDebug.h>
+#include <DCL/Log/DCLLog.h>
 #include <DCL/Exceptions/TDCLNotAvailableException.h>
 #include <DCL/Exceptions/Errors/TDCLBadParamError.h>
 #include <DCL/Exceptions/Errors/TDCLBadStateError.h>
@@ -173,7 +173,7 @@ TDCLBSDSocket::ThrowSocketError( int inErr ) const
 		throw DCLPlatformLimitReachedError( inErr );
 
 	case EADDRINUSE:
-		KDEBUG( "Address is in use" );
+		K_LOG_WARN( DCL::Log::Pipe, "Address is in use" );
 		throw DCLPlatformUnknownError( inErr );
 
 	case EFAULT:
@@ -210,7 +210,7 @@ TDCLBSDSocket::ThrowRecvError( int inErr ) const
 #if ( EWOULDBLOCK != EAGAIN )
 	case EWOULDBLOCK:
 #endif
-		KDEBUG( "Looping in socket code!" );
+		K_LOG_DEBUG( DCL::Log::Pipe, "Looping in socket code!" );
 		break;
 
 	case ECONNRESET:
@@ -256,7 +256,7 @@ TDCLBSDSocket::ThrowSendError( int inErr ) const
 #if ( EWOULDBLOCK != EAGAIN )
 	case EWOULDBLOCK:
 #endif
-		KDEBUG( "Looping in socket code!" );
+		K_LOG_DEBUG( DCL::Log::Pipe, "Looping in socket code!" );
 		break;
 
 	case ECONNRESET:

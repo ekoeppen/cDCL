@@ -40,7 +40,7 @@
 #include <ws2tcpip.h>
 #include <windows.h>
 
-#include <K/Tests/KDebug.h>
+#include <DCL/Log/DCLLog.h>
 #include <DCL/Exceptions/TDCLNotAvailableException.h>
 #include <DCL/Exceptions/Errors/TDCLBadParamError.h>
 #include <DCL/Exceptions/Errors/TDCLBadStateError.h>
@@ -187,7 +187,7 @@ TDCLWin32Socket::ThrowSocketError( int inErr ) const
 		throw DCLPlatformLimitReachedError( inErr );
 
 	case WSAEADDRINUSE:
-		KDEBUG( "Address is in use" );
+		K_LOG_WARN( DCL::Log::Pipe, "Address is in use" );
 		throw DCLPlatformUnknownError( inErr );
 
 	case WSAEFAULT:
@@ -222,7 +222,7 @@ TDCLWin32Socket::ThrowRecvError( int inErr ) const
 	{
 	case WSAEINTR:
 	case WSAEWOULDBLOCK:
-		KDEBUG( "Looping in socket code!" );
+		K_LOG_DEBUG( DCL::Log::Pipe, "Looping in socket code!" );
 		break;
 
 	case WSAECONNRESET:
@@ -261,7 +261,7 @@ TDCLWin32Socket::ThrowSendError( int inErr ) const
 	{
 	case WSAEINTR:
 	case WSAEWOULDBLOCK:
-		KDEBUG( "Looping in socket code!" );
+		K_LOG_DEBUG( DCL::Log::Pipe, "Looping in socket code!" );
 		break;
 
 	case WSAECONNRESET:

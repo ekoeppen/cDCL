@@ -29,41 +29,14 @@
 
 #include <DCL/Headers/DCLDefinitions.h>
 #include <DCL/Communication_Layers/TDCLMNPPipe.h>
+#include <DCL/Log/DCLLog.h>
 #include <DCL/Link/TDCLLink.h>
-
-#undef KERROR_ENABLED
-#if defined(error_TDCLMNPPipe) && error_TDCLMNPPipe
-#define KERROR_ENABLED 1
-#else
-#define KERROR_ENABLED 0
-#endif
-
-#undef KTRACE_ENABLED
-#if defined(trace_TDCLMNPPipe) && trace_TDCLMNPPipe
-#define KTRACE_ENABLED 1
-#else
-#define KTRACE_ENABLED 0
-#endif
-
-#undef KDEBUG_ENABLED
-#if defined(debug_TDCLMNPPipe) && debug_TDCLMNPPipe
-#define KDEBUG_ENABLED 1
-#else
-#define KDEBUG_ENABLED 0
-#endif
 
 // ISO C++
 #include <algorithm>
 #include <chrono>
 #include <thread>
 #include <utility>
-
-#if KDebugOn && KDEBUG_ENABLED
-#include <cstdio>
-#include <ctime>
-#include <mutex>
-#include <string>
-#endif
 
 // DCL
 #include <DCL/Exceptions/TDCLUserCancelledException.h>
@@ -324,7 +297,7 @@ TDCLMNPPipe::Disconnect( void )
 	{
 		mOutputFrames.clear();
 	}
-	(void) TDCLPipe::RequestStop();
+	(void)TDCLPipe::RequestStop();
 	CloseTransport();
 }
 
@@ -771,8 +744,8 @@ TDCLMNPPipe::Classify( const Bytes& inFrame ) const
 
 	if ( mState == kNegotiating )
 	{
-		if ( inFrame.size() == 4 && inFrame[0] == 0x03 && type == kTypeLA && inFrame[2] == 0 &&
-		     inFrame[3] >= 1 && inFrame[3] <= kNegotiatedWindowSize )
+		if ( inFrame.size() == 4 && inFrame[0] == 0x03 && type == kTypeLA && inFrame[2] == 0 && inFrame[3] >= 1 &&
+		     inFrame[3] <= kNegotiatedWindowSize )
 		{
 			return kHandshakeAck;
 		}
@@ -1256,69 +1229,11 @@ TDCLMNPPipe::CheckTransitionTable( void )
 void
 TDCLMNPPipe::LogFrame( EFrameDirection inDirection, const KUInt8* inFrame, KUInt32 inSize )
 {
-#if KDebugOn && KDEBUG_ENABLED
-	static std::mutex sLogMutex;
-	std::lock_guard<std::mutex> lock( sLogMutex );
-
+	const K::LogLevel level = ( inDirection == EFrameDirection::kError ) ? K::LogLevel::Error : K::LogLevel::Trace;
 	const char* label = inDirection == EFrameDirection::kIn    ? "in"
 	                    : inDirection == EFrameDirection::kOut ? "out"
 	                                                           : "ERROR, partial";
-
-	const auto now = std::chrono::system_clock::now();
-	const auto seconds = std::chrono::system_clock::to_time_t( now );
-	std::tm local{};
-#ifdef _WIN32
-	localtime_s( &local, &seconds );
-#else
-	localtime_r( &seconds, &local );
-#endif
-	const auto millis = std::chrono::duration_cast<std::chrono::milliseconds>( now.time_since_epoch() ).count() % 1000;
-
-	std::string out;
-	out.reserve( 64 + ( ( inSize + 15 ) / 16 ) * 80 );
-
-	char line[128];
-	std::snprintf( line, sizeof( line ), "[%02d:%02d:%02d.%03d] [MNP %s] %u bytes\n", local.tm_hour, local.tm_min,
-	               local.tm_sec, static_cast<int>( millis ), label, static_cast<unsigned>( inSize ) );
-	out += line;
-
-	for ( KUInt32 offset = 0; offset < inSize; offset += 16 )
-	{
-		int n = std::snprintf( line, sizeof( line ), "%08x  ", static_cast<unsigned>( offset ) );
-		for ( KUInt32 i = 0; i < 16; ++i )
-		{
-			if ( offset + i < inSize )
-			{
-				n += std::snprintf( line + n, sizeof( line ) - n, "%02x ", static_cast<unsigned>( inFrame[offset + i] ) );
-			}
-			else
-			{
-				n += std::snprintf( line + n, sizeof( line ) - n, "   " );
-			}
-			if ( i == 7 )
-			{
-				line[n++] = ' ';
-			}
-		}
-		line[n++] = ' ';
-		line[n++] = '|';
-		for ( KUInt32 i = offset; i < inSize && i < offset + 16; ++i )
-		{
-			const KUInt8 byte = inFrame[i];
-			line[n++] = ( byte >= 0x20 && byte < 0x7f ) ? static_cast<char>( byte ) : '.';
-		}
-		line[n++] = '|';
-		line[n++] = '\n';
-		line[n] = '\0';
-		out += line;
-	}
-
-	KDPRINTF1( "%s", out.c_str() );
-#else
-	(void) inDirection;
-	(void) inFrame;
-	(void) inSize;
-#endif
+	K::Log::LogHexDump( DCL::Log::MNP, level, __FILE__, __LINE__, label, inFrame, inSize );
 }
 
 // ========================================================================== //

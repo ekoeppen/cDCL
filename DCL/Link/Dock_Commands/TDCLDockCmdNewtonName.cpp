@@ -51,26 +51,7 @@
 //  * Déverminage
 // ------------------------------------------------------------------------- //
 
-#undef KERROR_ENABLED
-#if defined(error_TDCLDockCmdNewtonName) && error_TDCLDockCmdNewtonName
-#define KERROR_ENABLED 1
-#else
-#define KERROR_ENABLED 0
-#endif
-
-#undef KTRACE_ENABLED
-#if defined(trace_TDCLDockCmdNewtonName) && trace_TDCLDockCmdNewtonName
-#define KTRACE_ENABLED 1
-#else
-#define KTRACE_ENABLED 0
-#endif
-
-#undef KDEBUG_ENABLED
-#if defined(debug_TDCLDockCmdNewtonName) && debug_TDCLDockCmdNewtonName
-#define KDEBUG_ENABLED 1
-#else
-#define KDEBUG_ENABLED 0
-#endif
+#include <DCL/Log/DCLLog.h>
 
 // ------------------------------------------------------------------------- //
 //  * TDCLDockCmdNewtonName( KUInt32 inLength, const void* inData )
@@ -83,7 +64,7 @@ TDCLDockCmdNewtonName::TDCLDockCmdNewtonName( KUInt32 inLength, const void* inDa
 {
 	KUInt32 theLength = UByteSex_FromBigEndian( ((SVersionInfo*) inData)->fLength );
 
-	KDEBUG2( "sizeof( SVersionInfo ) = %i; fLength = %i",
+	K_LOG_DEBUG( DCL::Log::Dock, "sizeof( SVersionInfo ) = %i; fLength = %i",
 		(int) sizeof( SVersionInfo ),
 		(int) theLength );
 

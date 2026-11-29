@@ -13,7 +13,8 @@ The repository consists of two main libraries:
   protocol](Documentation/Dante-Connection-Protocol.md), [MNP over serial
   encoding](Documentation/MNP.md), package encoding/decoding, and object stores.
 - **`K`**: Foundational systems library providing binary streams, ring buffers,
-  memory-mapped files, and endianness utilities.
+  memory-mapped files, endianness utilities and
+  [logging](Documentation/Logging.md).
 
 ## Architecture & Design
 
