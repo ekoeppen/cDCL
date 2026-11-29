@@ -75,26 +75,7 @@
 //  * Déverminage
 // ------------------------------------------------------------------------- //
 
-#undef KERROR_ENABLED
-#if defined(error_TDCLLink) && error_TDCLLink
-#define KERROR_ENABLED 1
-#else
-#define KERROR_ENABLED 0
-#endif
-
-#undef KTRACE_ENABLED
-#if defined(trace_TDCLLink) && trace_TDCLLink
-#define KTRACE_ENABLED 1
-#else
-#define KTRACE_ENABLED 0
-#endif
-
-#undef KDEBUG_ENABLED
-#if defined(debug_TDCLLink) && debug_TDCLLink
-#define KDEBUG_ENABLED 1
-#else
-#define KDEBUG_ENABLED 0
-#endif
+#include <DCL/Log/DCLLog.h>
 
 // --------------------------------------------------------------------------------	//
 //  * TDCLLink( TDCLApplication*, TDCLPipe*, KUInt32 )
@@ -785,7 +766,7 @@ TDCLLink::TransitionFromRunning( void )
 
 						if (!outProcessed)
 						{
-							KDEBUG1( "Unknown command: %.8X\n",
+							K_LOG_WARN( DCL::Log::Dock, "Unknown command: %.8X",
 								(unsigned int)
 									theNewtMessage.Get()->GetCommand() );
 

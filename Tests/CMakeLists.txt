@@ -16,6 +16,7 @@ add_executable(KTests
     Tests/UTestKMappedFile.cpp
     Tests/UTestKStreamsAndBuffers.cpp
     Tests/UTestKThreads.cpp
+    Tests/UTestKLog.cpp
     $<TARGET_OBJECTS:doctest_main>
 )
 target_link_libraries(KTests PRIVATE K doctest Threads::Threads)

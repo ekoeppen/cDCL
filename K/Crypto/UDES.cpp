@@ -47,26 +47,11 @@
 //  * Macros de déverminage
 // -------------------------------------------------------------------------- //
 
-#undef KERROR_ENABLED
-#if defined(error_KCRYPTO_UDES) && error_KCRYPTO_UDES
-#define KERROR_ENABLED 1
-#else
-#define KERROR_ENABLED 0
-#endif
+#include <K/Log/KLog.h>
 
-#undef KTRACE_ENABLED
-#if defined(trace_KCRYPTO_UDES) && trace_KCRYPTO_UDES
-#define KTRACE_ENABLED 1
-#else
-#define KTRACE_ENABLED 0
-#endif
-
-#undef KDEBUG_ENABLED
-#if defined(debug_KCRYPTO_UDES) && debug_KCRYPTO_UDES
-#define KDEBUG_ENABLED 1
-#else
-#define KDEBUG_ENABLED 0
-#endif
+namespace {
+constexpr std::string_view kCatCrypto = "K.Crypto";
+}
 
 // #define LOGGING
 
@@ -704,51 +689,51 @@ UDES::CreateKey(
 		theUniChar = UByteSex_FromBigEndian( inString[ indexStr++ ] );
 		if (theUniChar)
 		{
-			KDEBUG1( "theUniChar = %.2X", (unsigned int) theUniChar );
+			K_LOG_TRACE( kCatCrypto, "theUniChar = %.2X", (unsigned int) theUniChar );
 
 			tmpKeyHi = (KUInt32) (theUniChar >> 8);
 			tmpKeyHi <<= 8;
 			tmpKeyHi |= (KUInt32) (theUniChar & 0xFF);
 			tmpKeyHi <<= 8;
 			
-			KDEBUG1( "tmpKeyHi = %.8X", (unsigned int) tmpKeyHi );
+			K_LOG_TRACE( kCatCrypto, "tmpKeyHi = %.8X", (unsigned int) tmpKeyHi );
 
 			// Character #2
 			theUniChar = UByteSex_FromBigEndian( inString[ indexStr++ ] );
 			if (theUniChar)
 			{
-				KDEBUG1( "theUniChar = %.2X", (unsigned int) theUniChar );
+				K_LOG_TRACE( kCatCrypto, "theUniChar = %.2X", (unsigned int) theUniChar );
 
 				tmpKeyHi |= (KUInt32) (theUniChar >> 8);
 				tmpKeyHi <<= 8;
 				tmpKeyHi |= (KUInt32) (theUniChar & 0xFF);
 				
-				KDEBUG1( "tmpKeyHi = %.8X", (unsigned int) tmpKeyHi );
+				K_LOG_TRACE( kCatCrypto, "tmpKeyHi = %.8X", (unsigned int) tmpKeyHi );
 
 				// Character #3
 				theUniChar = UByteSex_FromBigEndian( inString[ indexStr++ ] );
 				if (theUniChar)
 				{
-					KDEBUG1( "theUniChar = %.2X", (unsigned int) theUniChar );
+					K_LOG_TRACE( kCatCrypto, "theUniChar = %.2X", (unsigned int) theUniChar );
 
 					tmpKeyLo = (KUInt32) (theUniChar >> 8);
 					tmpKeyLo <<= 8;
 					tmpKeyLo |= (KUInt32) (theUniChar & 0xFF);
 					tmpKeyLo <<= 8;
 
-					KDEBUG1( "tmpKeyLo = %.8X", (unsigned int) tmpKeyLo );
+					K_LOG_TRACE( kCatCrypto, "tmpKeyLo = %.8X", (unsigned int) tmpKeyLo );
 
 					// Character #4
 					theUniChar = UByteSex_FromBigEndian( inString[ indexStr++ ] );
 					if (theUniChar)
 					{
-						KDEBUG1( "theUniChar = %.2X", (unsigned int) theUniChar );
+						K_LOG_TRACE( kCatCrypto, "theUniChar = %.2X", (unsigned int) theUniChar );
 
 						tmpKeyLo |= (KUInt32) (theUniChar >> 8);
 						tmpKeyLo <<= 8;
 						tmpKeyLo |= (KUInt32) (theUniChar & 0xFF);
 
-						KDEBUG1( "tmpKeyLo = %.8X", (unsigned int) tmpKeyLo );
+						K_LOG_TRACE( kCatCrypto, "tmpKeyLo = %.8X", (unsigned int) tmpKeyLo );
 					} else {
 						charsLeft = false;
 						tmpKeyLo <<= 8;
@@ -773,7 +758,7 @@ UDES::CreateKey(
 		UTInt64::SetHi( &tmpKey, tmpKeyHi );
 		UTInt64::SetLo( &tmpKey, tmpKeyLo );
 		
-		KDEBUG2( "tmpKey = %.8X%.8X",
+		K_LOG_TRACE( kCatCrypto, "tmpKey = %.8X%.8X",
 					(unsigned int) tmpKeyHi,
 					(unsigned int) tmpKeyLo );
 #ifdef LOGGING
@@ -791,7 +776,7 @@ UDES::CreateKey(
 					(unsigned int) tmpKeyHi,
 					(unsigned int) tmpKeyLo );
 #endif
-		KDEBUG2( ">tmpKey = %.8X%.8X",
+		K_LOG_TRACE( kCatCrypto, ">tmpKey = %.8X%.8X",
 					(unsigned int) tmpKeyHi,
 					(unsigned int) tmpKeyLo );
 

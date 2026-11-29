@@ -39,7 +39,11 @@
 // ISO C++
 #include <typeinfo>
 
-#include <K/Tests/KDebug.h>
+#include <K/Log/KLog.h>
+
+namespace {
+constexpr std::string_view kCatException = "K.Exception";
+}
 
 // -------------------------------------------------------------------------- //
 // Constantes
@@ -50,7 +54,7 @@
 // -------------------------------------------------------------------------- //
 TException::TException(void)
 {
-	KDEBUG1("New Exception - %s\n", typeid(*this).name());
+	K_LOG_DEBUG(kCatException, "New Exception - %s", typeid(*this).name());
 }
 
 // -------------------------------------------------------------------------- //
@@ -60,7 +64,7 @@ TException::TException(const char* inFileName, KUInt32 inLine) :
 		mFileName(inFileName),
 		mLine(inLine)
 {
-	KDEBUG3("New Exception - %s at %s:%u\n",
+	K_LOG_DEBUG(kCatException, "New Exception - %s at %s:%u",
 		typeid(*this).name(),
 		inFileName,
 		(unsigned int) inLine);

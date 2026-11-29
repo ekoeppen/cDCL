@@ -67,26 +67,7 @@
 //  * Déverminage
 // ------------------------------------------------------------------------- //
 
-#undef KERROR_ENABLED
-#if defined(error_TDCLSyncEngine) && error_TDCLSyncEngine
-#define KERROR_ENABLED 1
-#else
-#define KERROR_ENABLED 0
-#endif
-
-#undef KTRACE_ENABLED
-#if defined(trace_TDCLSyncEngine) && trace_TDCLSyncEngine
-#define KTRACE_ENABLED 1
-#else
-#define KTRACE_ENABLED 0
-#endif
-
-#undef KDEBUG_ENABLED
-#if defined(debug_TDCLSyncEngine) && debug_TDCLSyncEngine
-#define KDEBUG_ENABLED 1
-#else
-#define KDEBUG_ENABLED 0
-#endif
+#include <DCL/Log/DCLLog.h>
 
 #undef KDEBUG_ENABLED
 #define KDEBUG_ENABLED 1
@@ -121,7 +102,7 @@ TDCLSyncEngine::TDCLSyncEngine( TDCLFullDockLink* inLink )
 		mCompleteSync( true ),
 		mInterrupted( false )
 {
-	KTRACE( "TDCLSyncEngine" );
+	K_LOG_TRACE( DCL::Log::Sync, "TDCLSyncEngine" );
 }
 
 // -------------------------------------------------------------------------- //
@@ -129,7 +110,7 @@ TDCLSyncEngine::TDCLSyncEngine( TDCLFullDockLink* inLink )
 // -------------------------------------------------------------------------- //
 TDCLSyncEngine::~TDCLSyncEngine( void )
 {
-	KTRACE( "~TDCLSyncEngine" );
+	K_LOG_TRACE( DCL::Log::Sync, "~TDCLSyncEngine" );
 }
 
 // -------------------------------------------------------------------------- //
@@ -138,7 +119,7 @@ TDCLSyncEngine::~TDCLSyncEngine( void )
 void
 TDCLSyncEngine::StartSynchronizing( void )
 {
-	KTRACE( "StartSynchronizing" );
+	K_LOG_TRACE( DCL::Log::Sync, "StartSynchronizing" );
 
 	TDCLDockCmdNoData theGetSyncOptionCmd( TDCLDockCommand::kDGetSyncOptions );
 	theGetSyncOptionCmd.SendCommand( GetLink()->GetPipe() );
@@ -151,7 +132,7 @@ TDCLSyncEngine::StartSynchronizing( void )
 
 	// On attend les options.
 	mState = kWFOptions;
-	KTRACE( " -> kWFOptions" );
+	K_LOG_TRACE( DCL::Log::Sync, " -> kWFOptions" );
 }
 
 // -------------------------------------------------------------------------- //
@@ -160,7 +141,7 @@ TDCLSyncEngine::StartSynchronizing( void )
 void
 TDCLSyncEngine::StopSynchronizing( void )
 {
-	KTRACE( "StopSynchronizing" );
+	K_LOG_TRACE( DCL::Log::Sync, "StopSynchronizing" );
 	mInterrupted = true;
 }
 
@@ -172,7 +153,7 @@ TDCLSyncEngine::ProcessDockCommand(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE1( "ProcessDockCommand (%p)", inCommand );
+	K_LOG_TRACE( DCL::Log::Sync, "ProcessDockCommand (%p)", inCommand );
 
 	switch (mState)
 	{
@@ -276,7 +257,7 @@ TDCLSyncEngine::TransitionFromUninitialized(
 							TDCLDockCommand* /* inCommand */,
 							bool* /* outProcessed */ )
 {
-	KTRACE( "Transition: kUninitialized ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kUninitialized ->" );
 	throw DCLBadStateError;
 }
 
@@ -288,7 +269,7 @@ TDCLSyncEngine::TransitionFromWFOptions(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFOptions ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFOptions ->" );
 	EState theResult = mState;
 
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDSyncOptions )
@@ -314,7 +295,7 @@ TDCLSyncEngine::TransitionFromWFOptions(
 			theGetSyncTimeCmd.SendCommand( GetLink()->GetPipe() );
 			
 			theResult = kWFPreliminaryTime;
-			KTRACE( " -> kWFPreliminaryTime" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFPreliminaryTime" );
 		} else {
 			// Les options sont NIL.
 			// Je prends les options par défaut et je demande la liste
@@ -333,7 +314,7 @@ TDCLSyncEngine::TransitionFromWFOptions(
 			theGetStoreNamesCmd.SendCommand( GetLink()->GetPipe() );
 
 			theResult = kWFStoreNames;
-			KTRACE( " -> kWFStoreNames" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFStoreNames" );
 		}
 
 		*outProcessed = true;
@@ -350,7 +331,7 @@ TDCLSyncEngine::TransitionFromWFStoreNames(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFStoreNames ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFStoreNames ->" );
 	EState theResult = mState;
 
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDStoreNames )
@@ -370,7 +351,7 @@ TDCLSyncEngine::TransitionFromWFStoreNames(
 		theGetSyncTimeCmd.SendCommand( GetLink()->GetPipe() );
 		
 		theResult = kWFPreliminaryTime;
-		KTRACE( " -> kWFPreliminaryTime" );
+		K_LOG_TRACE( DCL::Log::Sync, " -> kWFPreliminaryTime" );
 
 		*outProcessed = true;
 	}
@@ -386,7 +367,7 @@ TDCLSyncEngine::TransitionFromWFPreliminaryTime(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFPreliminaryTime ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFPreliminaryTime ->" );
 	EState theResult = mState;
 
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDCurrentTime )
@@ -410,7 +391,7 @@ TDCLSyncEngine::TransitionFromWFPreliminaryTime(
 			theSetStoreCmd.SendCommand( GetLink()->GetPipe() );
 			
 			theResult = kWFSetStoreResult;
-			KTRACE( " -> kWFSetStoreResult" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFSetStoreResult" );
 		} else {
 			// Sources.
 			theResult = SyncNextSource();
@@ -430,7 +411,7 @@ TDCLSyncEngine::TransitionFromWFSetStoreResult(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFSetStoreResult ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFSetStoreResult ->" );
 	EState theResult = mState;
 
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDResult )
@@ -455,7 +436,7 @@ TDCLSyncEngine::TransitionFromWFSetStoreResult(
 			TDCLDockCmdNoData theGetPacakageIDsCmd( TDCLDockCommand::kDGetPackageIDs );
 			theGetPacakageIDsCmd.SendCommand( GetLink()->GetPipe() );
 			theResult = kWFPackageIDs;
-			KTRACE( " -> kWFPackageIDs" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFPackageIDs" );
 		}
 
 		*outProcessed = true;
@@ -472,7 +453,7 @@ TDCLSyncEngine::TransitionFromWFPackageIDs(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFPackageIDs ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFPackageIDs ->" );
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDPackageIDList )
 	{
 		*outProcessed = true;
@@ -492,7 +473,7 @@ TDCLSyncEngine::TransitionFromWFSetStoreResult2(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFSetStoreResult2 ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFSetStoreResult2 ->" );
 	EState theResult = mState;
 
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDResult )
@@ -537,7 +518,7 @@ TDCLSyncEngine::TransitionFromWFSetStoreResult2(
 			theGetSyncTimeCmd.SendCommand( GetLink()->GetPipe() );
 			
 			theResult = kWFStoreSyncTime;
-			KTRACE( " -> kWFStoreSyncTime" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFStoreSyncTime" );
 		}
 
 		*outProcessed = true;
@@ -554,7 +535,7 @@ TDCLSyncEngine::TransitionFromWFStoreSyncTime(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFStoreSyncTime ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFStoreSyncTime ->" );
 	EState theResult = mState;
 	
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDCurrentTime )
@@ -577,7 +558,7 @@ TDCLSyncEngine::TransitionFromWFSoupInfo(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFSoupInfo ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFSoupInfo ->" );
 	EState theResult = mState;
 
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDSoupInfo )
@@ -599,7 +580,7 @@ TDCLSyncEngine::TransitionFromWFSoupInfo(
 							theNewEntry );
 				theAddEntryCmd.SendCommand( GetLink()->GetPipe() );
 				theResult = kWFAddedID;
-				KTRACE( " -> kWFAddedID" );
+				K_LOG_TRACE( DCL::Log::Sync, " -> kWFAddedID" );
 			}
 		} else {
 			// Récupération de la liste des entrées des données de synchronisation.
@@ -640,7 +621,7 @@ TDCLSyncEngine::TransitionFromWFSoupInfo(
 			theGetSoupsCmd.SendCommand( GetLink()->GetPipe() );
 
 			theResult = kWFSoupIDs;
-			KTRACE( " -> kWFSoupIDs" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFSoupIDs" );
 		}
 
 		*outProcessed = true;
@@ -657,7 +638,7 @@ TDCLSyncEngine::TransitionFromWFSoupIDs(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFSoupIDs ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFSoupIDs ->" );
 	EState theResult = mState;
 	
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDSoupIDs )
@@ -688,7 +669,7 @@ TDCLSyncEngine::TransitionFromWFSoupIDs(
 			theGetSoupsCmd.SendCommand( GetLink()->GetPipe() );
 
 			theResult = kWFChangedIDs;
-			KTRACE( " -> kWFChangedIDs" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFChangedIDs" );
 		} else {
 			// Entrée suivante.
 			mEntryIndex = -1;
@@ -709,7 +690,7 @@ TDCLSyncEngine::TransitionFromWFChangedIDs(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFChangedIDs ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFChangedIDs ->" );
 	EState theResult = mState;
 	
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDChangedIDs )
@@ -754,7 +735,7 @@ TDCLSyncEngine::TransitionFromWFEntry(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFEntry ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFEntry ->" );
 	EState theResult = mState;
 	
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDEntry )
@@ -812,7 +793,7 @@ TDCLSyncEngine::TransitionFromWFSetStoreToDefaultResult(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFSetStoreToDefaultResult ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFSetStoreToDefaultResult ->" );
 	EState theResult = mState;
 	
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDResult )
@@ -844,7 +825,7 @@ TDCLSyncEngine::TransitionFromWFModifiedResult(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFModifiedResult ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFModifiedResult ->" );
 	EState theResult = mState;
 	
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDResult )
@@ -874,7 +855,7 @@ TDCLSyncEngine::TransitionFromWFAddedID(
 							TDCLDockCommand* inCommand,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kWFAddedID ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kWFAddedID ->" );
 	EState theResult = mState;
 	
 	if ( inCommand->GetCommand() == TDCLDockCommand::kDAddedID )
@@ -890,7 +871,7 @@ TDCLSyncEngine::TransitionFromWFAddedID(
 						theNewEntry );
 			theAddEntryCmd.SendCommand( GetLink()->GetPipe() );
 			theResult = kWFAddedID;
-			KTRACE( " -> kWFAddedID" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFAddedID" );
 		}
 
 		*outProcessed = true;
@@ -912,11 +893,11 @@ TDCLSyncEngine::TransitionFromInterrupted(
 							TDCLDockCommand* /* inCommand */,
 							bool* outProcessed )
 {
-	KTRACE( "Transition: kInterrupted ->" );
+	K_LOG_TRACE( DCL::Log::Sync, "Transition: kInterrupted ->" );
 	
 	TDCLDockCmdNoData theOpCompleteCmd( TDCLDockCommand::kDOperationDone );
 	theOpCompleteCmd.SendCommand( GetLink()->GetPipe() );
-	KTRACE( " -> kEnd" );
+	K_LOG_TRACE( DCL::Log::Sync, " -> kEnd" );
 
 	return kEnd;
 }
@@ -927,7 +908,7 @@ TDCLSyncEngine::TransitionFromInterrupted(
 bool
 TDCLSyncEngine::DoSynchronizePatches( void )
 {
-	KTRACE( "DoSynchronizePatches" );
+	K_LOG_TRACE( DCL::Log::Sync, "DoSynchronizePatches" );
 	return false;
 }
 
@@ -937,7 +918,7 @@ TDCLSyncEngine::DoSynchronizePatches( void )
 bool
 TDCLSyncEngine::DoSynchronizePackages( void )
 {
-	KTRACE( "DoSynchronizePackages" );
+	K_LOG_TRACE( DCL::Log::Sync, "DoSynchronizePackages" );
 	return false;
 }
 
@@ -947,7 +928,7 @@ TDCLSyncEngine::DoSynchronizePackages( void )
 void
 TDCLSyncEngine::ResetSourceCursor( void )
 {
-	KTRACE( "ResetSourceCursor" );
+	K_LOG_TRACE( DCL::Log::Sync, "ResetSourceCursor" );
 }
 
 // -------------------------------------------------------------------------- //
@@ -956,7 +937,7 @@ TDCLSyncEngine::ResetSourceCursor( void )
 TDCLSyncSourceEngine*
 TDCLSyncEngine::GetNextSourceEngine( void )
 {
-	KTRACE( "GetNextSourceEngine" );
+	K_LOG_TRACE( DCL::Log::Sync, "GetNextSourceEngine" );
 	return nullptr;
 }
 
@@ -972,7 +953,7 @@ TDCLSyncEngine::SyncProgress(
 					KUInt32 /* inEntryIndex */,
 					KUInt32 /* inEntryCount */ )
 {
-	KTRACE( "SyncProgress" );
+	K_LOG_TRACE( DCL::Log::Sync, "SyncProgress" );
 }
 
 // -------------------------------------------------------------------------- //
@@ -981,7 +962,7 @@ TDCLSyncEngine::SyncProgress(
 TDCLSyncEngine::EState
 TDCLSyncEngine::SyncNextSource( void )
 {
-	KTRACE( "SyncNextSource" );
+	K_LOG_TRACE( DCL::Log::Sync, "SyncNextSource" );
 	EState theResult = mState;
 	
 	// Récupération de la source suivante.
@@ -1072,7 +1053,7 @@ TDCLSyncEngine::SyncNextSource( void )
 				theSetStoreCmd.SendCommand( GetLink()->GetPipe() );
 				
 				theResult = kWFSetStoreResult2;
-				KTRACE( " -> kWFSetStoreResult2" );
+				K_LOG_TRACE( DCL::Log::Sync, " -> kWFSetStoreResult2" );
 
 				// Sortie.
 				break;
@@ -1089,7 +1070,7 @@ TDCLSyncEngine::SyncNextSource( void )
 TDCLSyncEngine::EState
 TDCLSyncEngine::SyncNextSoup( void )
 {
-	KTRACE( "SyncNextSoup" );
+	K_LOG_TRACE( DCL::Log::Sync, "SyncNextSoup" );
 	EState theResult = mState;
 
 	// Récupération de la prochaine soupe.
@@ -1104,7 +1085,7 @@ TDCLSyncEngine::SyncNextSoup( void )
 		theSetSoupGetInfoCmd.SendCommand( GetLink()->GetPipe() );
 	
 		theResult = kWFSoupInfo;
-		KTRACE( " -> kWFSoupInfo" );
+		K_LOG_TRACE( DCL::Log::Sync, " -> kWFSoupInfo" );
 		break;
 	}
 
@@ -1127,7 +1108,7 @@ TDCLSyncEngine::SyncNextSoup( void )
 				theSetStoreCmd.SendCommand( GetLink()->GetPipe() );
 			
 				theResult = kWFSetStoreResult2;
-				KTRACE( " -> kWFSetStoreResult2" );
+				K_LOG_TRACE( DCL::Log::Sync, " -> kWFSetStoreResult2" );
 			} else {
 				// On passe à l'ajout des entrées sur le magasin par défaut.
 				mAddingEntries = true;
@@ -1136,7 +1117,7 @@ TDCLSyncEngine::SyncNextSoup( void )
 				theSetStoreCmd.SendCommand( GetLink()->GetPipe() );
 			
 				theResult = kWFSetStoreToDefaultResult;
-				KTRACE( " -> kWFSetStoreToDefaultResult" );
+				K_LOG_TRACE( DCL::Log::Sync, " -> kWFSetStoreToDefaultResult" );
 			}
 		}
 	}
@@ -1150,7 +1131,7 @@ TDCLSyncEngine::SyncNextSoup( void )
 TDCLSyncEngine::EState
 TDCLSyncEngine::FetchNextEntry( void )
 {
-	KTRACE( "FetchNextEntry" );
+	K_LOG_TRACE( DCL::Log::Sync, "FetchNextEntry" );
 	EState theResult = mState;
 	
 	while (((KUInt32) ++mEntryIndex) < mEntriesCount)
@@ -1174,7 +1155,7 @@ TDCLSyncEngine::FetchNextEntry( void )
 							(KUInt32) theID );
 			theReturnEntryCmd.SendCommand( GetLink()->GetPipe() );
 			theResult = kWFEntry;
-			KTRACE( " -> kWFEntry" );
+			K_LOG_TRACE( DCL::Log::Sync, " -> kWFEntry" );
 			break;
 		} else {
 			mCurrentEntry->Set( "data", TDCLNSRef::kNILREF );
@@ -1197,7 +1178,7 @@ TDCLSyncEngine::FetchNextEntry( void )
 TDCLSyncEngine::EState
 TDCLSyncEngine::SyncEntries( void )
 {
-	KTRACE( "SyncNextEntry" );
+	K_LOG_TRACE( DCL::Log::Sync, "SyncNextEntry" );
 
 #warning handle multiple keys
 
@@ -1217,7 +1198,7 @@ TDCLSyncEngine::SyncEntries( void )
 TDCLSyncEngine::EState
 TDCLSyncEngine::SyncNextEntry( void )
 {
-	KTRACE( "SyncNextEntry" );
+	K_LOG_TRACE( DCL::Log::Sync, "SyncNextEntry" );
 	EState theResult = mState;
 	
 	while (((KUInt32) ++mEntryIndex) < mEntriesCount)
@@ -1274,7 +1255,7 @@ TDCLSyncEngine::SyncNextEntry( void )
 										theEntry );
 							theChangedCmd.SendCommand( GetLink()->GetPipe() );
 							theResult = kWFModifiedResult;
-							KTRACE( " -> kWFModifiedResult" );
+							K_LOG_TRACE( DCL::Log::Sync, " -> kWFModifiedResult" );
 							stateChanged = true;
 						}
 						break;
@@ -1292,7 +1273,7 @@ TDCLSyncEngine::SyncNextEntry( void )
 							theDeleteCommand.SendCommand(
 								GetLink()->GetPipe() );
 							theResult = kWFModifiedResult;
-							KTRACE( " -> kWFModifiedResult" );
+							K_LOG_TRACE( DCL::Log::Sync, " -> kWFModifiedResult" );
 							stateChanged = true;
 						}
 						break;
@@ -1504,7 +1485,7 @@ TDCLSyncEngine::GetEmailSystemName( const TDCLNSRef& inEmailAddress )
 TDCLNSRef
 TDCLSyncEngine::CreateCurrentNewtonFrame( void )
 {
-	KTRACE( "CreateCurrentNewtonFrame" );
+	K_LOG_TRACE( DCL::Log::Sync, "CreateCurrentNewtonFrame" );
 	TDCLNSRef theResult = TDCLNSRef::MakeFrame();
 	TDCLNSFrame& theNewtonFrame = theResult.ToFrame();
 	TDCLFullDockLink* theLink = GetLink();
@@ -1534,7 +1515,7 @@ TDCLSyncEngine::CreateCurrentNewtonFrame( void )
 void
 TDCLSyncEngine::CreateSyncData( const TDCLNSRef& inSourceVersion )
 {
-	KTRACE( "CreateSyncData" );
+	K_LOG_TRACE( DCL::Log::Sync, "CreateSyncData" );
 	mSyncData = TDCLNSRef::MakeFrame();
 	TDCLNSFrame& theSyncDataFrame = mSyncData.ToFrame();
 
@@ -1559,7 +1540,7 @@ TDCLSyncEngine::CreateSyncData( const TDCLNSRef& inSourceVersion )
 void
 TDCLSyncEngine::LookForCurrentNewtonInSyncData( void )
 {
-	KTRACE( "LookForCurrentNewtonInSyncData" );
+	K_LOG_TRACE( DCL::Log::Sync, "LookForCurrentNewtonInSyncData" );
 
 	// Recherche du Newton courant.
 	TDCLFullDockLink* theLink = GetLink();
@@ -1610,7 +1591,7 @@ TDCLSyncEngine::LookForCurrentNewtonInSyncData( void )
 TDCLNSFrame&
 TDCLSyncEngine::GetCurrentStoreFrame( KUInt32* outLastSyncDate /* = nil */ )
 {
-	KTRACE( "GetCurrentStoreFrame" );
+	K_LOG_TRACE( DCL::Log::Sync, "GetCurrentStoreFrame" );
 	TDCLNSRef theSignature =
 		mStores->Get( mStoreIndex ).ToFrame().Get( "signature" );
 

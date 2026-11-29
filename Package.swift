@@ -58,6 +58,8 @@ let package = Package(
                 "K/Threads/TCondVar.cpp",
                 "K/Threads/TMutex.cpp",
                 "K/Threads/TThread.cpp",
+                "K/Log/KLog.cpp",
+                "K/Log/KLogSinks.cpp",
             ],
             publicHeadersPath: "."
         ),
