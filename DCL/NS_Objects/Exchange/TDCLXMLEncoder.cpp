@@ -92,8 +92,8 @@ void
 TDCLXMLEncoder::PutPrecedent( KUInt32 inRefID, KUIntPtr /* inCookie */ )
 {
 	// <precedent id="7"/>
-	char theString[32];	// Largement suffisant.
-	(void) ::sprintf( theString, "<precedent idref=\"n%lu\"/>", (unsigned long) inRefID );
+	char theString[64];	// Largement suffisant.
+	(void) ::snprintf( theString, sizeof( theString ), "<precedent idref=\"n%lu\"/>", (unsigned long) inRefID );
 	GetOutputStream()->PutString( theString );
 }
 
@@ -196,7 +196,7 @@ TDCLXMLEncoder::Print8BitsWithEntities( const KUInt8* inString )
 			theOutputStream->PutString("&apos;");
 		} else if (theChar & 0x80) {
 			char theEscSeq[7]; // &#xZV;
-			(void) ::sprintf( theEscSeq, "&#x%.2X;", theChar );
+			(void) ::snprintf( theEscSeq, sizeof( theEscSeq ), "&#x%.2X;", theChar );
 			theOutputStream->PutString( theEscSeq );
 		} else {
 			theOutputStream->PutByte( theChar );
