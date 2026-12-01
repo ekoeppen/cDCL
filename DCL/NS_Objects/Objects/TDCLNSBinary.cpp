@@ -61,8 +61,6 @@
 #include <DCL/Streams/TDCLRandomAccessStream.h>
 #include <DCL/Streams/TDCLStream.h>
 
-#warning TODO: handle compressed binaries
-
 // ------------------------------------------------------------------------- //
 //  * TDCLNSBinary( const TDCLNSRef&, KUInt32 )
 // ------------------------------------------------------------------------- //
@@ -331,10 +329,10 @@ TDCLNSBinary::ToXML(
 	
 	if (isString)
 	{
-		(void) ::sprintf( theOutputStr, "<string id=\"n%lu\">", (unsigned long) inObjectID );
+		(void) ::snprintf( theOutputStr, sizeof( theOutputStr ), "<string id=\"n%lu\">", (unsigned long) inObjectID );
 		theOutputStream->PutString( theOutputStr );
 	} else {
-		(void) ::sprintf( theOutputStr, "<binary id=\"n%lu\">", (unsigned long) inObjectID );
+		(void) ::snprintf( theOutputStr, sizeof( theOutputStr ), "<binary id=\"n%lu\">", (unsigned long) inObjectID );
 		theOutputStream->PutString( theOutputStr );
 	}
 
@@ -534,7 +532,6 @@ TDCLNSBinary::FromNSOFAsLargeBinary( TDCLNSOFDecoder* inDecoder )
 			theResult->SetLength( nbBytes );
 			(void) ::memcpy( theResult->mBuffer, theData, nbBytes );
 		} else {
-#warning Could the Newton send us compressed binaries?
 			throw DCLNotImplementedError;
 		}
 	} catch ( ... ) {

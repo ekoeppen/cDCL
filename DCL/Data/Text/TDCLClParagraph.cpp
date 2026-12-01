@@ -99,7 +99,6 @@ TDCLClParagraph::TDCLClParagraph( const TDCLRichText& inCopy )
 		if (theStyleRef.IsPicture())
 		{
 			throw DCLNotImplementedError;
-			#warning TODO.
 		}
 		mFrame->Set(
 			KDCLSYM::kSYMviewFont,
@@ -117,7 +116,6 @@ TDCLClParagraph::TDCLClParagraph( const TDCLRichText& inCopy )
 			if (theStyleRef.IsPicture())
 			{
 				throw DCLNotImplementedError;
-				#warning TODO.
 			}
 			theStylesArray.Add(
 				((TDCLFontSpecification&) theStyleRef ).GetNSRef() );
@@ -133,7 +131,6 @@ TDCLClParagraph::TDCLClParagraph( const TDCLRichText& inCopy )
 void
 TDCLClParagraph::Catenate( const TDCLRichText& inAlter )
 {
-#warning TODO.
 }
 
 // -------------------------------------------------------------------------- //
@@ -307,7 +304,6 @@ TDCLClParagraph::SetStyle(
 		}
 		
 		throw DCLNotImplementedError;
-#warning TODO.
 	} else {
 		if (inTextLength == theLength)
 		{

@@ -72,7 +72,10 @@ TDCLFSItemRef TDCLWin32DirBase::GetItemByName( const KUInt16* inName, KSInt32 in
 
 	char theFullPath[MAX_PATH];
 	const char* theSeparator = (mPath[::strlen(mPath)-1] == '\\' ? "" : "\\");
-	::sprintf(theFullPath, "%s%s%s", mPath, theSeparator, theItemName);
+	int theLen = ::snprintf(theFullPath, sizeof(theFullPath), "%s%s%s", mPath, theSeparator, theItemName);
+	if (theLen < 0 || static_cast<size_t>(theLen) >= sizeof(theFullPath)) {
+		return TDCLFSItemRef();
+	}
 
 	DWORD theAttributes = ::GetFileAttributesA(theFullPath);
 	if (theAttributes == INVALID_FILE_ATTRIBUTES) {
@@ -98,7 +101,10 @@ TDCLFSItemRef TDCLWin32DirBase::CreateFile( const KUInt16* inName )
 
 	char theFullPath[MAX_PATH];
 	const char* theSeparator = (mPath[::strlen(mPath)-1] == '\\' ? "" : "\\");
-	::sprintf(theFullPath, "%s%s%s", mPath, theSeparator, theItemName);
+	int theLen = ::snprintf(theFullPath, sizeof(theFullPath), "%s%s%s", mPath, theSeparator, theItemName);
+	if (theLen < 0 || static_cast<size_t>(theLen) >= sizeof(theFullPath)) {
+		throw DCLPlatformUnknownError( ERROR_FILENAME_EXCED_RANGE );
+	}
 
 	// Ensure the file doesn't exist
 	if (::GetFileAttributesA(theFullPath) != INVALID_FILE_ATTRIBUTES) {
@@ -122,7 +128,10 @@ TDCLFSItemRef TDCLWin32DirBase::CreateFolder( const KUInt16* inName )
 
 	char theFullPath[MAX_PATH];
 	const char* theSeparator = (mPath[::strlen(mPath)-1] == '\\' ? "" : "\\");
-	::sprintf(theFullPath, "%s%s%s", mPath, theSeparator, theItemName);
+	int theLen = ::snprintf(theFullPath, sizeof(theFullPath), "%s%s%s", mPath, theSeparator, theItemName);
+	if (theLen < 0 || static_cast<size_t>(theLen) >= sizeof(theFullPath)) {
+		throw DCLPlatformUnknownError( ERROR_FILENAME_EXCED_RANGE );
+	}
 
 	if (::CreateDirectoryA(theFullPath, NULL)) {
 		return TDCLFSItemRef(new TDCLWin32Dir((TDCLWin32Files*)GetFilesIntf(), TDCLFSItemRef(this), theFullPath));
@@ -137,7 +146,11 @@ KUInt32 TDCLWin32DirBase::CountElements()
 	WIN32_FIND_DATAA theFindData;
 	char theSearchPath[MAX_PATH];
 	
-	::sprintf( theSearchPath, "%s\\*", mPath );
+	int theLen = ::snprintf( theSearchPath, sizeof( theSearchPath ), "%s\\*", mPath );
+	if (theLen < 0 || static_cast<size_t>(theLen) >= sizeof(theSearchPath))
+	{
+		return 0;
+	}
 	
 	HANDLE hFind = ::FindFirstFileA( theSearchPath, &theFindData );
 	if (hFind != INVALID_HANDLE_VALUE)
@@ -173,7 +186,11 @@ TDCLFSItemRef* TDCLWin32DirBase::GetItems()
 
 	WIN32_FIND_DATAA theFindData;
 	char theSearchPath[MAX_PATH];
-	::sprintf( theSearchPath, "%s\\*", mPath );
+	int theSearchLen = ::snprintf( theSearchPath, sizeof( theSearchPath ), "%s\\*", mPath );
+	if (theSearchLen < 0 || static_cast<size_t>(theSearchLen) >= sizeof(theSearchPath))
+	{
+		return theResult;
+	}
 	
 	HANDLE hFind = ::FindFirstFileA( theSearchPath, &theFindData );
 	if (hFind != INVALID_HANDLE_VALUE)
@@ -185,7 +202,11 @@ TDCLFSItemRef* TDCLWin32DirBase::GetItems()
 				&& ::strcmp( theFindData.cFileName, ".." ) != 0)
 			{
 				char theItemPath[MAX_PATH];
-				::sprintf( theItemPath, "%s\\%s", mPath, theFindData.cFileName );
+				int theItemLen = ::snprintf( theItemPath, sizeof( theItemPath ), "%s\\%s", mPath, theFindData.cFileName );
+				if (theItemLen < 0 || static_cast<size_t>(theItemLen) >= sizeof(theItemPath))
+				{
+					continue;
+				}
 				
 				TDCLFSItem* theItem = nullptr;
 				if (theFindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)

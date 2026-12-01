@@ -37,8 +37,6 @@
 #include <DCL/Headers/DCLDefinitions.h>
 #include <DCL/Link/Dock_Commands/TDCLDockCmdBackupIDs.h>
 
-#warning to finish
-
 // -------------------------------------------------------------------------- //
 // Constantes
 // -------------------------------------------------------------------------- //

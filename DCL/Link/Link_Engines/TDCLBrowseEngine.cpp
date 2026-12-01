@@ -241,7 +241,6 @@ TDCLBrowseEngine::ProcessDockCommand(
 
 		case TDCLDockCommand::kDGetFilters:
 			{
-#warning move the windows filters at the file level
 				TDCLDockCmdNSObject theFiltersCmd(
 								TDCLDockCommand::kDFilters,
 								TDCLNSRef::kNILREF );

@@ -35,8 +35,6 @@
 #include <DCL/Headers/DCLDefinitions.h>
 #include <DCL/NS_Objects/Objects/TDCLNSObject.h>
 
-#warning TODO: handle weak references.
-
 // ------------------------------------------------------------------------- //
 //  * AddWeakRef( void )
 // ------------------------------------------------------------------------- //

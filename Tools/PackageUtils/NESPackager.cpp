@@ -556,8 +556,9 @@ main( int inArgc, char** inArgv )
 			// Aléatoire (enfin, presque)
 			thePackageName = (char*) ::malloc( 64 );
 			thePackageNameWasAllocated = true;
-			(void) ::sprintf(
+			(void) ::snprintf(
 						thePackageName,
+						64,
 						"Untitled ROM File %u",
 						(unsigned int) time(NULL) );
 		} else {

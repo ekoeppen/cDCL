@@ -472,7 +472,6 @@ UDCLPaperback::BuildBook(
 	TDCLNSArray& theCSArray = theCSArrayRef.ToArray();
 	theCSArray.Add( TDCLNSRef::MakeInt( -536870911 ) );
 	// On découpe par tranche de 2K.
-#warning we should fix that once David Fedor remembers about this chunkify magic
 	KSInt32 chunkOffset = 2000;
 	while (chunkOffset < theLength)
 	{
