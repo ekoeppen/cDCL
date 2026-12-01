@@ -428,7 +428,6 @@ TDCLSyncEngine::TransitionFromWFSetStoreResult(
 		{
 			// Synchronisation des rustines.
 			throw DCLNotImplementedError;
-#warning handle synchronization of system patches
 		} else {
 			// Synchronisation des paquets seulement.
 			
@@ -458,7 +457,6 @@ TDCLSyncEngine::TransitionFromWFPackageIDs(
 	{
 		*outProcessed = true;
 //				TDCLDockCmdPackageList* theList = (TDCLDockCmdPackageList*) inCommand;
-#warning handle synchronization of packages
 		throw DCLNotImplementedError;
 	}
 	
@@ -999,7 +997,6 @@ TDCLSyncEngine::SyncNextSource( void )
 			// Vérification qu'elle colle avec les desiderata de l'utilisateur.
 			if (!mSyncAll)
 			{
-#warning handle synchronization preferences.
 				// continue
 			}
 			
@@ -1180,9 +1177,6 @@ TDCLSyncEngine::SyncEntries( void )
 {
 	K_LOG_TRACE( DCL::Log::Sync, "SyncNextEntry" );
 
-#warning handle multiple keys
-
-#warning optimize by sorting.
 	KUInt32 indexEntries = 0;
 	for (indexEntries = 0; indexEntries < mEntriesCount; indexEntries++)
 	{
@@ -1291,7 +1285,6 @@ TDCLSyncEngine::SyncNextEntry( void )
 	{
 		// On a synchronisé toutes les entrées sur le Newton.
 		// On passe à l'ajout des nouvelles entrées.		
-#warning TODO: add entries
 		// Soupe suivante.
 		theResult = SyncNextSoup();
 	}

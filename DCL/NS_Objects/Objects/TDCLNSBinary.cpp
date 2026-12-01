@@ -61,8 +61,6 @@
 #include <DCL/Streams/TDCLRandomAccessStream.h>
 #include <DCL/Streams/TDCLStream.h>
 
-#warning TODO: handle compressed binaries
-
 // ------------------------------------------------------------------------- //
 //  * TDCLNSBinary( const TDCLNSRef&, KUInt32 )
 // ------------------------------------------------------------------------- //
@@ -534,7 +532,6 @@ TDCLNSBinary::FromNSOFAsLargeBinary( TDCLNSOFDecoder* inDecoder )
 			theResult->SetLength( nbBytes );
 			(void) ::memcpy( theResult->mBuffer, theData, nbBytes );
 		} else {
-#warning Could the Newton send us compressed binaries?
 			throw DCLNotImplementedError;
 		}
 	} catch ( ... ) {
