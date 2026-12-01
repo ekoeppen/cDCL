@@ -348,11 +348,12 @@ main( int inArgc, char** inArgv )
 
             DumpPart( &theFilesIntf, &thePackage, theActualPartIndex, theOutputPrefix, wantXML, wantNSOF );
         } else {
+            constexpr size_t kPartIndexBufSize = 11;
             char* thePartFilePathIndexPart = nullptr;
             if (theOutputPrefix)
             {
                 size_t thePrefixSize = ::strlen( theOutputPrefix );
-                thePartFilePath = (char*) ::malloc( thePrefixSize + 9 );
+                thePartFilePath = (char*) ::malloc( thePrefixSize + 1 + kPartIndexBufSize );
                 (void) ::memcpy(
                                 (void*) thePartFilePath,
                                 (const void*) theOutputPrefix,
@@ -366,7 +367,7 @@ main( int inArgc, char** inArgv )
             {
                 if (thePartFilePath)
                 {
-                    (void) ::sprintf( thePartFilePathIndexPart, "%u", (unsigned int) indexParts );
+                    (void) ::snprintf( thePartFilePathIndexPart, kPartIndexBufSize, "%u", (unsigned int) indexParts );
                 }
 
                 DumpPart( &theFilesIntf, &thePackage, indexParts, thePartFilePath, wantXML, wantNSOF );
