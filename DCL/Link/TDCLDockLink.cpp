@@ -271,7 +271,6 @@ TDCLDockLink::DoConnect( void )
 
 				theRetryPasswordCmd.SendCommand( GetPipe() );
 
-#warning fix this?
 				throw DCLBadDockCmd;
 			}
 		}
