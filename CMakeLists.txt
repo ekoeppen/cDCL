@@ -100,6 +100,9 @@ set_target_properties(K PROPERTIES CXX_EXTENSIONS OFF)
 target_compile_options(K PRIVATE
     $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wno-multichar>
 )
+target_compile_options(K PUBLIC
+    $<$<CXX_COMPILER_ID:MSVC>:/Zc:preprocessor>
+)
 
 add_library (DCL
 DCL/Communication_Layers/TDCLBufferedPipe.cpp
